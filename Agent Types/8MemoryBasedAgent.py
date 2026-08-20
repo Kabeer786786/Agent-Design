@@ -1,4 +1,15 @@
-"""A memory-based agent that remembers facts during one conversation."""
+# type: ignore
+"""A memory-based agent that uses remembered facts when answering."""
+
+from langchain_aws import ChatBedrockConverse
+
+
+llm = ChatBedrockConverse(
+    model_id="amazon.nova-lite-v1:0",
+    region_name="us-east-1",
+    temperature=0.3,
+    max_tokens=250,
+)
 
 
 def respond(message: str, memory: list[str]) -> str:
@@ -8,7 +19,12 @@ def respond(message: str, memory: list[str]) -> str:
         return "I will remember that."
     if message.lower().strip() == "what do you remember?":
         return ", ".join(memory) if memory else "I do not remember anything yet."
-    return "I can remember facts. Try: remember my favorite color is blue"
+    remembered_facts = "; ".join(memory) or "No facts have been remembered."
+    result = llm.invoke(
+        f"Answer the user using these remembered facts when relevant: {remembered_facts}\n"
+        f"User message: {message}"
+    )
+    return result.content
 
 
 memory = []

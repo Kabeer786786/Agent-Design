@@ -1,32 +1,32 @@
-"""A small planner that turns a goal into ordered, actionable steps."""
+# type: ignore
+"""A planner pattern that uses an LLM to turn a goal into ordered steps."""
+
+from langchain_aws import ChatBedrockConverse
+
+
+llm = ChatBedrockConverse(
+    model_id="amazon.nova-lite-v1:0",
+    region_name="us-east-1",
+    temperature=0.2,
+    max_tokens=400,
+)
 
 
 def create_plan(goal: str):
-    """Return a simple plan for common goals."""
+    """Ask the model for a concise, actionable plan."""
     goal = goal.strip()
     if not goal:
         return []
 
-    if "trip" in goal.lower() or "travel" in goal.lower():
-        return [
-            "Choose the destination and travel dates",
-            "Set a budget and book transport",
-            "Book accommodation",
-            "Prepare an itinerary and essentials checklist",
-        ]
-
-    return [
-        f"Clarify the expected result of: {goal}",
-        "Break the goal into smaller tasks",
-        "Complete the tasks in dependency order",
-        "Review the result against the original goal",
-    ]
+    result = llm.invoke(
+        f"Create a practical numbered plan for this goal: {goal}. "
+        "Include 4 to 6 concrete steps and no extra commentary."
+    )
+    return result.content
 
 
 goal = input("Enter a goal: ").strip()
 if not goal:
     goal = "Plan a weekend trip"
 
-print(f"\nPlan for: {goal}")
-for step_number, step in enumerate(create_plan(goal), start=1):
-    print(f"{step_number}. {step}")
+print(f"\nPlan for: {goal}\n{create_plan(goal)}")

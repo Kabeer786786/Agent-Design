@@ -1,4 +1,15 @@
-"""A guardrail pattern example: validate input before processing it."""
+# type: ignore
+"""A guardrail pattern that validates input before calling an LLM."""
+
+from langchain_aws import ChatBedrockConverse
+
+
+llm = ChatBedrockConverse(
+    model_id="amazon.nova-lite-v1:0",
+    region_name="us-east-1",
+    temperature=0.2,
+    max_tokens=250,
+)
 
 
 def validate_request(request: str) -> tuple[bool, str]:
@@ -16,6 +27,9 @@ def validate_request(request: str) -> tuple[bool, str]:
 request = input("Enter a request: ")
 is_valid, message = validate_request(request)
 if is_valid:
-    print(f"Accepted request: {message}")
+    result = llm.invoke(
+        f"Answer this request clearly and briefly: {message}"
+    )
+    print(f"Accepted request: {result.content}")
 else:
     print(f"Rejected request: {message}")

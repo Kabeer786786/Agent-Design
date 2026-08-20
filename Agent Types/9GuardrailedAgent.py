@@ -1,4 +1,15 @@
-"""A guardrailed agent that checks a request before producing a response."""
+# type: ignore
+"""A guardrailed agent that validates input before asking an LLM to respond."""
+
+from langchain_aws import ChatBedrockConverse
+
+
+llm = ChatBedrockConverse(
+    model_id="amazon.nova-lite-v1:0",
+    region_name="us-east-1",
+    temperature=0.2,
+    max_tokens=250,
+)
 
 
 def check_request(request: str) -> tuple[bool, str]:
@@ -14,7 +25,10 @@ def answer(request: str) -> str:
     is_allowed, message = check_request(request)
     if not is_allowed:
         return f"Request blocked: {message}"
-    return f"Request accepted. I will help with: {message}"
+    result = llm.invoke(
+        f"Answer this user request briefly and helpfully: {message}"
+    )
+    return f"Request accepted. {result.content}"
 
 
 request = input("Enter a request: ")
