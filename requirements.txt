@@ -1,0 +1,6 @@
+langchain
+langchain-aws
+langchain-community
+requests
+beautifulsoup4
+boto3

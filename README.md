@@ -2,6 +2,53 @@
 
 This project is a small learning path for understanding agent types and reusable design patterns. Each numbered Python file is a standalone example. Read the function names first, then run the file and change the input.
 
+## First-time setup
+
+Use Python 3.10 or newer. From the project root, create and activate a virtual environment:
+
+### Linux or macOS
+
+```bash
+python3 -m venv my_venv
+source my_venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### Windows PowerShell
+
+```powershell
+py -3 -m venv my_venv
+.\my_venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+The packages installed by `requirements.txt` are:
+
+- `langchain`: agent and chain framework
+- `langchain-aws`: AWS Bedrock integration
+- `langchain-community`: SQLite-backed chat history
+- `requests`: download web pages for the reflection example
+- `beautifulsoup4`: extract article text from web pages
+- `boto3`: AWS SDK used by the Bedrock integration
+
+Python's standard library provides `sqlite3`, so no separate SQLite package is needed.
+
+After activating the environment, verify the main imports:
+
+```bash
+python -c "from langchain.agents import create_agent; from langchain_aws import ChatBedrockConverse; print('Setup is ready')"
+```
+
+The model-backed examples use Amazon Bedrock with model ID `amazon.nova-lite-v1:0` in `us-east-1`. Before running them, configure AWS credentials and request access to that Bedrock model:
+
+```bash
+aws configure
+```
+
+The AWS identity needs permission to call Bedrock, including `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` where applicable. Do not put AWS access keys directly in the Python files. When finished, leave the virtual environment with `deactivate`.
+
 ## Agent Types
 
 These examples move from predictable automation to agents that use models, tools, memory, and safety checks.
